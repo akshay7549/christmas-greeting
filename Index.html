@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Merry Christmas from Santa</title>
-<meta name="claude:search" content="A customizable Christmas greeting card from Santa. Type any name, pick a festive message or write your own, download as PNG or animated GIF, and share a link so others can make their own card.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <style>
   :root { color-scheme: light; box-sizing: border-box; padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px); }
   *,*::before,*::after { box-sizing: border-box; }
@@ -17,7 +17,8 @@
   h1 { text-align:center; color:#f4c542; font-size:1.6rem; margin:8px 0 16px; }
   h2 { font-size:1.05rem; margin:0 0 10px; color:#145c3f; }
   .card { background:#fff8ec; border-radius:18px; padding:22px 20px 24px; box-shadow:0 12px 30px rgba(0,0,0,.35); border:6px solid #c8102e; }
-  .santa { display:block; width:110px; height:auto; margin:-58px auto 6px; }
+  .santa-slot svg { display:block; width:110px; height:auto; margin:-58px auto 6px; }
+  .tree-slot svg { display:block; width:100%; max-width:260px; margin:12px auto 0; }
   .greet { text-align:center; color:#c8102e; font-size:1.5rem; margin:6px 0 4px; }
   .msg { white-space:pre-line; text-align:center; font-size:1.05rem; line-height:1.6; margin:12px 0 0; min-height:5em; overflow-wrap:anywhere; }
   .sign { text-align:center; color:#0f7a3a; font-style:italic; margin-top:14px; }
@@ -45,43 +46,27 @@
 
   <section class="panel" id="received" hidden>
     <h2>A card from Santa for you</h2>
-    <div class="card" style="border-width:4px">
+    <div class="card">
+      <div class="santa-slot"></div>
       <p class="greet">Dear <span id="recvName"></span>,</p>
-      <p class="msg" id="recvMsg">Loading your card...</p>
+      <p class="msg" id="recvMsg"></p>
+      <div class="tree-slot"></div>
       <p class="sign">With love and happiness, Santa 🎄</p>
     </div>
     <div class="btns">
       <button type="button" id="recvPng">Download PNG</button>
       <button type="button" class="gold" id="recvGif">Download GIF</button>
+    </div>
+    <div class="btns">
       <button type="button" class="alt" id="makeOwn">Create your own card</button>
     </div>
   </section>
 
-  <section class="card" aria-live="polite" id="preview">
-    <svg class="santa" viewBox="0 0 120 110" role="img" aria-label="Santa Claus">
-      <path d="M22 44 Q60 -18 98 44 Z" fill="#c8102e"/>
-      <rect x="14" y="40" width="92" height="12" rx="6" fill="#fff"/>
-      <circle cx="98" cy="18" r="8" fill="#fff"/>
-      <circle cx="60" cy="66" r="30" fill="#fcd9b4"/>
-      <path d="M32 72 Q60 118 88 72 Q80 96 60 98 Q40 96 32 72 Z" fill="#fff"/>
-      <circle cx="49" cy="62" r="3" fill="#2b2b2b"/>
-      <circle cx="71" cy="62" r="3" fill="#2b2b2b"/>
-      <ellipse cx="60" cy="74" rx="8" ry="5" fill="#fff"/>
-    </svg>
+  <section class="card" id="preview" aria-live="polite">
+    <div class="santa-slot"></div>
     <p class="greet">Dear <span id="who">Friend</span>,</p>
     <p class="msg" id="msg"></p>
-    <svg viewBox="0 0 260 130" style="display:block;margin:12px auto 0;width:100%;max-width:260px" role="img" aria-label="Christmas tree and gifts">
-      <polygon points="130,6 104,54 156,54" fill="#0f7a3a"/>
-      <polygon points="130,30 96,90 164,90" fill="#0f7a3a"/>
-      <polygon points="130,58 88,116 172,116" fill="#0b5e2e"/>
-      <rect x="122" y="116" width="16" height="10" fill="#6b4a2b"/>
-      <circle cx="130" cy="4" r="5" fill="#f4c542"/>
-      <circle cx="112" cy="76" r="3" fill="#c8102e"/><circle cx="148" cy="80" r="3" fill="#f4c542"/><circle cx="124" cy="100" r="3" fill="#c8102e"/><circle cx="144" cy="46" r="3" fill="#c8102e"/>
-      <rect x="30" y="96" width="44" height="32" fill="#c8102e"/>
-      <rect x="48" y="96" width="8" height="32" fill="#f4c542"/>
-      <rect x="186" y="102" width="44" height="26" fill="#f4c542"/>
-      <rect x="206" y="102" width="6" height="26" fill="#c8102e"/>
-    </svg>
+    <div class="tree-slot"></div>
     <p class="sign">With love and happiness, Santa 🎄</p>
   </section>
 
@@ -125,16 +110,16 @@ const TEMPLATES = [
   "Merry Christmas {name}!\nSending you big hugs, cozy nights, and happiness that lasts all year."
 ];
 const PAL = [[11,61,46],[20,92,63],[29,122,79],[200,16,46],[244,197,66],[255,248,236],[255,255,255],[43,43,43],[252,217,180],[191,227,255],[223,233,239],[138,10,32],[107,74,43],[255,243,176],[154,165,171],[0,0,0]];
+const SANTA_SVG = '<svg viewBox="0 0 120 110" role="img" aria-label="Santa Claus"><path d="M22 44 Q60 -18 98 44 Z" fill="#c8102e"/><rect x="14" y="40" width="92" height="12" rx="6" fill="#fff"/><circle cx="98" cy="18" r="8" fill="#fff"/><circle cx="60" cy="66" r="30" fill="#fcd9b4"/><path d="M32 72 Q60 118 88 72 Q80 96 60 98 Q40 96 32 72 Z" fill="#fff"/><circle cx="49" cy="62" r="3" fill="#2b2b2b"/><circle cx="71" cy="62" r="3" fill="#2b2b2b"/><ellipse cx="60" cy="74" rx="8" ry="5" fill="#fff"/></svg>';
+const TREE_SVG = '<svg viewBox="0 0 260 130" role="img" aria-label="Christmas tree and gifts"><polygon points="130,6 104,54 156,54" fill="#0f7a3a"/><polygon points="130,30 96,90 164,90" fill="#0f7a3a"/><polygon points="130,58 88,116 172,116" fill="#0b5e2e"/><rect x="122" y="116" width="16" height="10" fill="#6b4a2b"/><circle cx="130" cy="4" r="5" fill="#f4c542"/><circle cx="112" cy="76" r="3" fill="#c8102e"/><circle cx="148" cy="80" r="3" fill="#f4c542"/><circle cx="124" cy="100" r="3" fill="#c8102e"/><circle cx="144" cy="46" r="3" fill="#c8102e"/><rect x="30" y="96" width="44" height="32" fill="#c8102e"/><rect x="48" y="96" width="8" height="32" fill="#f4c542"/><rect x="186" y="102" width="44" height="26" fill="#f4c542"/><rect x="206" y="102" width="6" height="26" fill="#c8102e"/></svg>';
 
 const $ = id => document.getElementById(id);
 const nameInput = $('name'), tplSel = $('tpl'), customWrap = $('customWrap');
 const customBox = $('custom'), msgOut = $('msg'), whoOut = $('who'), statusEl = $('status');
-let capDb = null, capDl = null, recv = null;
+let recv = null;
 
-window.claude && claude.use && (async () => {
-  try { capDb = await claude.use('db'); } catch (_) {}
-  try { capDl = await claude.use('downloads'); } catch (_) {}
-})();
+document.querySelectorAll('.santa-slot').forEach(el => el.innerHTML = SANTA_SVG);
+document.querySelectorAll('.tree-slot').forEach(el => el.innerHTML = TREE_SVG);
 
 function currentName() { return nameInput.value.trim() || 'Friend'; }
 function currentMessage() {
@@ -162,11 +147,22 @@ async function copyText(text, okMsg) {
     say(ok ? okMsg : 'Could not copy. Please select the text and copy it manually.');
   }
 }
-function newId() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 32]).join('');
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function cardLink(name, msg) {
+  const u = new URL(location.href);
+  u.search = ''; u.hash = '';
+  u.searchParams.set('n', name);
+  u.searchParams.set('m', msg);
+  return u.toString();
 }
 
-// ---- Card drawing (used for preview, PNG and GIF) ----
+// ---- Card drawing (preview, PNG and GIF) ----
 function rr(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.arcTo(x + w, y, x + w, y + r, r);
   c.lineTo(x + w, y + h - r); c.arcTo(x + w, y + h, x + w - r, y + h, r); c.lineTo(x + r, y + h);
@@ -211,7 +207,7 @@ function drawCard(c, s, name, msg, frame) {
   c.fillText('Dear ' + who + ',', 140, 116);
   c.font = '12.5px Georgia';
   let y = 138;
-  for (const line of wrapLines(c, msg, 226)) { if (y > 286) break; c.fillText(line, 140, y); y += 17; }
+  for (const line of wrapLines(c, msg, 226)) { if (y > 196) break; c.fillText(line, 140, y); y += 17; }
   c.fillStyle = '#0f7a3a'; c.beginPath(); c.moveTo(140, 206); c.lineTo(110, 252); c.lineTo(170, 252); c.fill();
   c.fillStyle = '#0b5e2e'; c.beginPath(); c.moveTo(140, 230); c.lineTo(102, 284); c.lineTo(178, 284); c.fill();
   c.fillStyle = '#6b4a2b'; c.fillRect(132, 284, 16, 8);
@@ -219,10 +215,10 @@ function drawCard(c, s, name, msg, frame) {
   c.fillStyle = '#c8102e'; c.fillRect(46, 254, 40, 28); c.fillStyle = '#f4c542'; c.fillRect(64, 254, 6, 28);
   c.fillStyle = '#f4c542'; c.fillRect(194, 260, 40, 22); c.fillStyle = '#c8102e'; c.fillRect(211, 260, 6, 22);
   c.fillStyle = '#0f7a3a'; c.font = 'italic 12px Georgia';
-  c.fillText('With love and happiness, Santa', 140, 314);
+  c.fillText('With love and happiness, Santa', 140, 318);
 }
 
-// ---- Tiny GIF encoder (16 colour palette, fixed 5-bit LZW) ----
+// ---- Tiny GIF encoder (16 colours, fixed 5-bit LZW) ----
 function nearest(r, g, b) {
   let best = 0, bd = 1e9;
   for (let i = 0; i < PAL.length; i++) {
@@ -272,80 +268,69 @@ function makeGif(frames, w, h, delayCs) {
   return new Uint8Array(bytes);
 }
 
-function dlError(e) { return e && e.code === 'declined' ? 'Download cancelled.' : 'This file could not be downloaded here.'; }
-
-async function savePNG(name, msg) {
-  if (!capDl) { say('Downloads are not available in this view.'); return; }
+function savePNG(name, msg) {
   const cv = document.createElement('canvas'); cv.width = 840; cv.height = 1020;
   drawCard(cv.getContext('2d'), 3, name, msg, 0);
-  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-  try { await capDl.save({ filename: 'santa-card.png', data: blob }); say('PNG saved!'); }
-  catch (e) { say(dlError(e)); }
+  cv.toBlob(blob => { if (blob) downloadBlob(blob, 'santa-card.png'); else say('Could not create the PNG.'); }, 'image/png');
+  say('PNG download started!');
 }
-async function saveGIF(name, msg) {
-  if (!capDl) { say('Downloads are not available in this view.'); return; }
+function saveGIF(name, msg) {
   say('Making your GIF...');
-  const s = 1.5, W = Math.round(280 * s), H = Math.round(340 * s);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  const frames = [];
-  for (let f = 0; f < 8; f++) {
-    drawCard(ctx, s, name, msg, f);
-    const d = ctx.getImageData(0, 0, W, H).data;
-    const idx = new Uint8Array(W * H);
-    for (let p = 0; p < W * H; p++) idx[p] = nearest(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]);
-    frames.push(idx);
-  }
-  const gif = makeGif(frames, W, H, 30);
-  try { await capDl.save({ filename: 'santa-card.gif', data: gif }); say('GIF saved!'); }
-  catch (e) { say(dlError(e)); }
+  setTimeout(() => {
+    const s = 1.5, W = Math.round(280 * s), H = Math.round(340 * s);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const frames = [];
+    for (let f = 0; f < 8; f++) {
+      drawCard(ctx, s, name, msg, f);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      const idx = new Uint8Array(W * H);
+      for (let p = 0; p < W * H; p++) idx[p] = nearest(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]);
+      frames.push(idx);
+    }
+    const gif = makeGif(frames, W, H, 30);
+    downloadBlob(new Blob([gif], { type: 'image/gif' }), 'santa-card.gif');
+    say('GIF download started!');
+  }, 50);
 }
 
 // ---- Editor events ----
 $('copyMsg').addEventListener('click', () => copyText(currentMessage(), 'Greeting copied!'));
 $('dlPng').addEventListener('click', () => savePNG(currentName(), currentMessage()));
 $('dlGif').addEventListener('click', () => saveGIF(currentName(), currentMessage()));
-$('copyPage').addEventListener('click', () => copyText(location.href.split('#')[0], 'Page link copied!'));
+$('copyPage').addEventListener('click', () => {
+  const u = new URL(location.href); u.search = ''; u.hash = '';
+  copyText(u.toString(), 'Page link copied!');
+});
 $('shareCard').addEventListener('click', async () => {
-  let api = capDb;
-  if (!api) { try { api = await claude.use('db'); capDb = api; } catch (_) {} }
-  if (!api) { say('Share links need a signed-in viewer. Use Copy greeting instead.'); return; }
-  const id = newId(), message = currentMessage(), name = currentName();
-  try { await api.doc('cards/' + id).set({ name, message, created: Date.now() }); }
-  catch (e) { say('Could not create the share link. Please try again.'); return; }
-  const link = location.href.split('#')[0] + '#' + id;
+  const name = currentName(), message = currentMessage();
+  const link = cardLink(name, message);
+  if (link.length > 7000) { say('Message is too long to share as a link. Please shorten it.'); return; }
   if (navigator.share) {
     try { await navigator.share({ title: 'Merry Christmas from Santa', text: message, url: link }); say('Shared!'); return; }
     catch (_) {}
   }
   copyText(link, 'Card link copied! Anyone can open it and make their own card.');
 });
-
 nameInput.addEventListener('input', render);
 customBox.addEventListener('input', render);
 tplSel.addEventListener('change', render);
 
-// ---- Opening a shared card (plain #id in the link) ----
-async function loadShared(id) {
+// ---- Shared card view (link contains ?n=name&m=message) ----
+function showShared(name, msg) {
+  recv = { name: (name.trim() || 'Friend').slice(0, 40), msg: msg.slice(0, 300) };
+  $('recvName').textContent = recv.name;
+  $('recvMsg').textContent = recv.msg;
   $('received').hidden = false;
-  $('recvMsg').textContent = 'Loading your card...';
-  try {
-    const api = await claude.use('db');
-    if (!api) { $('recvMsg').textContent = 'Sign in to see this card.'; return; }
-    const snap = await api.doc('cards/' + id).get();
-    if (!snap.exists) { $('recvMsg').textContent = 'This card could not be found.'; return; }
-    const d = snap.data();
-    recv = { name: String(d.name || 'Friend').slice(0, 40), msg: String(d.message || '').slice(0, 300) };
-    $('recvName').textContent = recv.name;
-    $('recvMsg').textContent = recv.msg;
-  } catch (e) { $('recvMsg').textContent = 'Could not open this card.'; }
+  $('preview').hidden = true;
+  $('editor').hidden = true;
 }
 $('recvPng').addEventListener('click', () => recv && savePNG(recv.name, recv.msg));
 $('recvGif').addEventListener('click', () => recv && saveGIF(recv.name, recv.msg));
 $('makeOwn').addEventListener('click', () => {
   $('preview').hidden = false;
   $('editor').hidden = false;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  try { history.replaceState(null, '', location.pathname); } catch (_) {}
   render();
   $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => nameInput.focus({ preventScroll: true }), 400);
@@ -363,13 +348,10 @@ for (let i = 0; i < 45; i++) {
   snow.appendChild(f);
 }
 
+// ---- Start ----
 render();
-const hid = location.hash.slice(1);
-if (/^[a-z0-9]{6,12}$/i.test(hid)) {
-  $('preview').hidden = true;
-  $('editor').hidden = true;
-  loadShared(hid);
-}
+const params = new URLSearchParams(location.search);
+if (params.has('m')) showShared(params.get('n') || 'Friend', params.get('m') || '');
 </script>
 </body>
 </html>
